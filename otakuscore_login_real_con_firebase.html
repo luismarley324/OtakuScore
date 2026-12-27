@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OtakuScore - Reseñas de Anime y Manga</title>
+  <meta name="description" content="Reseñas de Anime y Manga de 1 a 5 estrellas, Top 5 en tendencia, watchlist, modo claro/oscuro y perfil personal." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="OtakuScore — Reseñas de Anime y Manga" />
+  <meta property="og:description" content="Descubre tendencias, filtra por 1 a 3 géneros, guarda tus favoritos y publica reseñas." />
+  <meta property="og:image" content="https://cdn.myanimelist.net/images/anime/1801/142390l.jpg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-body: #020617;
+      --text-body: #f8fafc;
+    }
+    html.light-mode {
+      --bg-body: #f1f5f9;
+      --text-body: #0f172a;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-body);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    html.light-mode header {
+      background-color: rgba(255, 255, 255, 0.92);
+      border-color: #cbd5e1;
+    }
+    html.light-mode .bg-slate-900\/70,
+    html.light-mode .bg-slate-900\/80,
+    html.light-mode .bg-slate-900\/90,
+    html.light-mode .bg-slate-900\/60,
+    html.light-mode .bg-slate-900 {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.light-mode .bg-slate-950,
+    html.light-mode .bg-slate-950\/70,
+    html.light-mode .bg-slate-950\/80 {
+      background-color: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.light-mode .text-white {
+      color: #0f172a !important;
+    }
+    html.light-mode .text-slate-200,
+    html.light-mode .text-slate-300 {
+      color: #334155 !important;
+    }
+    html.light-mode .text-slate-400 {
+      color: #475569 !important;
+    }
+    html.light-mode input,
+    html.light-mode select,
+    html.light-mode textarea {
+      color: #0f172a !important;
+      background-color: #ffffff !important;
+    }
+    .review-cover {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    }
+    .review-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+    .group:hover .review-cover img {
+      transform: scale(1.04);
+    }
+    .trending-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #334155 transparent;
+    }
+    .trending-cover {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    }
+    .trending-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+    .trending-card:hover .trending-cover img {
+      transform: scale(1.05);
+    }
+    /* Bloquea el scroll del fondo mientras la maqueta de acceso está abierta */
+    body.auth-locked {
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200 auth-locked">
+
+  <!-- Maqueta visual de inicio de sesión (no guarda contraseñas) -->
+  <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
+      <div class="p-6 sm:p-7 space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+            <span class="text-slate-950 font-extrabold text-lg">OS</span>
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-white tracking-tight">Otaku<span class="text-cyan-400">Score</span></h2>
+            <p class="text-xs text-slate-400">Inicia sesión para continuar</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-[11px] text-emerald-200">
+          <strong>Acceso seguro:</strong> autenticado con Firebase Authentication (correo y contraseña o Google).
+        </div>
+
+        <form id="auth-mock-form" class="space-y-3.5">
+          <div>
+            <label for="auth-email" class="block text-xs font-medium text-slate-300 mb-1.5">Correo electrónico</label>
+            <input
+              type="email"
+              id="auth-email"
+              required
+              placeholder="tu@correo.com"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="auth-password" class="block text-xs font-medium text-slate-300">Contraseña</label>
+              <button
+                type="button"
+                id="btn-open-forgot"
+                class="text-[11px] font-medium text-cyan-400 hover:text-cyan-300 transition"
+              >
+                ¿Olvidaste tu contraseña?
+              </button>
+            </div>
+            <input
+              type="password"
+              id="auth-password"
+              required
+              minlength="4"
+              placeholder="••••••••"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm py-2.5 shadow-lg shadow-cyan-500/20 transition"
+          >
+            Entrar
+          </button>
+
+          <p class="text-center text-xs text-slate-400 pt-1">
+            ¿No tienes cuenta?
+            <button
+              type="button"
+              id="btn-open-register"
+              class="font-semibold text-cyan-400 hover:text-cyan-300 transition"
+            >
+              Crear cuenta
+            </button>
+          </p>
+        </form>
+
+        <!-- Formulario simulado de registro (no guarda contraseñas) -->
+        <form id="auth-register-form" class="hidden space-y-3.5">
+          <div class="space-y-1">
+            <h3 class="text-sm font-bold text-white">Crear cuenta</h3>
+            <p class="text-xs text-slate-400">Completa los datos para simular tu registro en esta maqueta.</p>
+          </div>
+          <div>
+            <label for="auth-register-name" class="block text-xs font-medium text-slate-300 mb-1.5">Nombre de usuario</label>
+            <input
+              type="text"
+              id="auth-register-name"
+              required
+              maxlength="40"
+              placeholder="Ej. NarutoFan99"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+          <div>
+            <label for="auth-register-email" class="block text-xs font-medium text-slate-300 mb-1.5">Correo electrónico</label>
+            <input
+              type="email"
+              id="auth-register-email"
+              required
+              placeholder="tu@correo.com"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+          <div>
+            <label for="auth-register-password" class="block text-xs font-medium text-slate-300 mb-1.5">Contraseña</label>
+            <input
+              type="password"
+              id="auth-register-password"
+              required
+              minlength="4"
+              placeholder="Mínimo 4 caracteres"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm py-2.5 shadow-lg shadow-cyan-500/20 transition"
+          >
+            Crear cuenta
+          </button>
+          <button
+            type="button"
+            id="btn-back-from-register"
+            class="w-full rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs py-2 transition"
+          >
+            ← Ya tengo cuenta (Iniciar sesión)
+          </button>
+        </form>
+
+        <!-- Formulario simulado de recuperación de contraseña -->
+        <form id="auth-forgot-form" class="hidden space-y-3.5">
+          <div class="space-y-1">
+            <h3 class="text-sm font-bold text-white">Recuperar contraseña</h3>
+            <p class="text-xs text-slate-400">Ingresa tu correo y te enviaremos un enlace de restablecimiento (simulado en esta maqueta).</p>
+          </div>
+          <div>
+            <label for="auth-forgot-email" class="block text-xs font-medium text-slate-300 mb-1.5">Correo electrónico</label>
+            <input
+              type="email"
+              id="auth-forgot-email"
+              required
+              placeholder="tu@correo.com"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm py-2.5 transition"
+          >
+            Enviar enlace de recuperación
+          </button>
+          <button
+            type="button"
+            id="btn-back-to-login"
+            class="w-full rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs py-2 transition"
+          >
+            ← Volver a iniciar sesión
+          </button>
+        </form>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-slate-800"></div>
+          <span class="mx-3 text-[11px] text-slate-500">o</span>
+          <div class="flex-grow border-t border-slate-800"></div>
+        </div>
+
+        <button
+          type="button"
+          id="btn-auth-google"
+          class="w-full flex items-center justify-center gap-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-semibold text-xs sm:text-sm py-2.5 transition"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span>Continuar con Google</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-auth-demo"
+          class="w-full rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs sm:text-sm py-2.5 transition"
+        >
+          Entrar en modo demo (sin cuenta)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <span class="text-slate-950 font-extrabold text-lg">OS</span>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            Otaku<span class="text-cyan-400">Score</span>
+          </h1>
+          <p class="text-xs text-slate-400">Comunidad de reseñas de Anime y Manga · 1 a 5 estrellas</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2 sm:gap-3 text-center">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 sm:px-4 py-2">
+          <div id="stat-total" class="text-base sm:text-lg font-bold text-white">0</div>
+          <div class="text-[10px] sm:text-xs text-slate-400">Reseñas</div>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 sm:px-4 py-2">
+          <div id="stat-average" class="text-base sm:text-lg font-bold text-amber-400">0.0 ★</div>
+          <div class="text-[10px] sm:text-xs text-slate-400">Promedio</div>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 sm:px-4 py-2">
+          <div id="stat-anime" class="text-base sm:text-lg font-bold text-cyan-400">0</div>
+          <div class="text-[10px] sm:text-xs text-slate-400">Animes</div>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 sm:px-4 py-2">
+          <div id="stat-manga" class="text-base sm:text-lg font-bold text-violet-400">0</div>
+          <div class="text-[10px] sm:text-xs text-slate-400">Mangas</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 pb-3 flex items-center gap-2 border-t border-slate-800/60 pt-2.5" aria-label="Navegación principal">
+      <button type="button" data-view="home" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+        <span>Inicio / Reseñas</span>
+      </button>
+
+      <button type="button" data-view="profile" class="nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+        <span class="relative w-5 h-5 rounded-full overflow-hidden bg-slate-800 border border-cyan-400/50 flex items-center justify-center shrink-0">
+          <span id="nav-avatar-initials" class="text-[9px] font-extrabold text-cyan-300 select-none">UO</span>
+          <img id="nav-avatar-img" src="" alt="Mini avatar" class="absolute inset-0 w-full h-full object-cover hidden" />
+        </span>
+        <span id="nav-profile-name" class="truncate max-w-[140px]">Mi Cuenta</span>
+      </button>
+
+      <div class="ml-auto flex items-center gap-2">
+        <button
+          type="button"
+          id="btn-theme-toggle"
+          title="Cambiar entre modo oscuro y claro"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition whitespace-nowrap"
+        >
+          <span id="theme-icon">☀️</span>
+          <span id="theme-label" class="hidden sm:inline">Claro</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-open-report"
+          title="Reportar un problema al administrador"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition whitespace-nowrap"
+        >
+          <span class="hidden sm:inline">Reportar problema</span>
+          <span class="sm:hidden">Reportar</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-logout-mock"
+          title="Volver a la pantalla de acceso"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition whitespace-nowrap"
+        >
+          <span>Salir</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div id="view-home" class="space-y-10">
+      <section aria-labelledby="trending-heading" class="space-y-4">
+        <div class="flex items-end justify-between gap-2">
+          <div>
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-widest text-cyan-400 mb-1">Lo más popular</span>
+            <h2 id="trending-heading" class="text-xl sm:text-2xl font-bold text-white">Top 5 en Tendencia</h2>
+          </div>
+          <span class="text-xs text-slate-400 hidden sm:inline">Pulsa un título para prellenar tu reseña</span>
+        </div>
+        <div id="trending-grid" class="trending-scroll flex md:grid md:grid-cols-5 gap-4 overflow-x-auto pb-2 md:pb-0 snap-x snap-mandatory"></div>
+      </section>
+
+      <section id="form-section" class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div>
+            <h2 id="form-title" class="text-lg sm:text-xl font-bold text-white">Publicar nueva reseña</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Busca un título en el catálogo o agrégalo manualmente si no aparece.</p>
+          </div>
+          <button type="button" id="btn-manual-focus" class="self-start sm:self-auto text-xs font-medium text-cyan-300 hover:text-cyan-200 border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 rounded-xl transition">
+            ¿No aparece? Agregar a mano
+          </button>
+        </div>
+
+        <div id="edit-banner" class="hidden mb-5 items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+          <span id="edit-banner-text">Editando reseña existente</span>
+          <button type="button" id="btn-cancel-edit" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 transition">
+            Cancelar edición
+          </button>
+        </div>
+
+        <div class="mb-6 rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <select id="catalog-type" class="sm:w-32 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+              <option value="all">Todos</option>
+              <option value="Anime">Anime</option>
+              <option value="Manga">Manga</option>
+            </select>
+
+            <div class="relative sm:w-auto" id="catalog-genre-wrapper">
+              <button type="button" id="btn-catalog-genre" aria-expanded="false" class="w-full sm:w-auto flex items-center justify-between gap-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-cyan-500/60 px-3.5 py-2.5 text-sm text-slate-100 transition whitespace-nowrap">
+                <span id="catalog-genre-label">Género</span>
+                <span class="text-slate-400">▾</span>
+              </button>
+              <div id="catalog-genre-panel" class="hidden absolute left-0 mt-2 w-64 sm:w-72 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl p-3 z-30 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                  <span class="text-xs font-semibold text-slate-200">Elige de 1 a 3 géneros</span>
+                  <button type="button" id="btn-clear-catalog-genres" class="text-[11px] font-medium text-cyan-400 hover:text-cyan-300">Limpiar</button>
+                </div>
+                <div id="catalog-genre-options" class="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
+                <p id="catalog-genre-hint" class="text-[10px] text-slate-400 pt-1 border-t border-slate-800">0 de 3 seleccionados</p>
+              </div>
+            </div>
+
+            <input type="text" id="catalog-search-input" placeholder="Buscar anime o manga (ej. Dragon Ball GT, Jujutsu Kaisen)..." class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            <button type="button" id="btn-jikan-search" class="rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm px-4 py-2.5 transition whitespace-nowrap">
+              Buscar en línea
+            </button>
+          </div>
+
+          <div id="catalog-active-genres" class="hidden flex-wrap items-center gap-1.5"></div>
+          <p id="catalog-status" class="text-xs text-slate-400">Mostrando sugerencias del catálogo local. Pulsa «Buscar en línea» para consultar Jikan API.</p>
+          <div id="catalog-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+
+        <form id="review-form" class="space-y-4">
+          <input type="hidden" id="input-title" value="" />
+          <input type="hidden" id="input-type" value="Anime" />
+          <input type="hidden" id="input-genre" value="Otro" />
+          <input type="hidden" id="input-cover" value="" />
+
+          <div class="flex items-center gap-3 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+            <div class="relative w-12 h-16 rounded-lg overflow-hidden bg-slate-800 shrink-0">
+              <div class="absolute inset-0 flex items-center justify-center text-[10px] text-slate-500 font-semibold">IMG</div>
+              <img id="cover-preview-img" src="" alt="Vista previa de portada" class="relative w-full h-full object-cover hidden" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <div id="selected-title-preview" class="text-sm font-bold text-white truncate hidden"></div>
+              <div id="selected-meta-preview" class="text-[11px] text-cyan-300 font-medium hidden"></div>
+              <p id="cover-preview-text" class="text-xs text-slate-400 leading-snug">Si el anime o manga no está cargado en la página, se mostrará con sus iniciales.</p>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-xs font-medium text-slate-300 mb-1.5">Tu calificación</span>
+            <div class="flex flex-wrap items-center gap-3">
+              <div id="star-selector" class="flex items-center gap-1" role="radiogroup" aria-label="Calificación de 1 a 5 estrellas">
+                <button type="button" data-star="1" class="star-btn p-1 text-2xl sm:text-3xl leading-none transition-transform hover:scale-110">★</button>
+                <button type="button" data-star="2" class="star-btn p-1 text-2xl sm:text-3xl leading-none transition-transform hover:scale-110">★</button>
+                <button type="button" data-star="3" class="star-btn p-1 text-2xl sm:text-3xl leading-none transition-transform hover:scale-110">★</button>
+                <button type="button" data-star="4" class="star-btn p-1 text-2xl sm:text-3xl leading-none transition-transform hover:scale-110">★</button>
+                <button type="button" data-star="5" class="star-btn p-1 text-2xl sm:text-3xl leading-none transition-transform hover:scale-110">★</button>
+              </div>
+              <span id="rating-label" class="text-sm font-semibold text-amber-400">5/5 · Obra maestra</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <div>
+              <label for="input-status" class="block text-xs font-medium text-slate-300 mb-1.5">Estado</label>
+              <select id="input-status" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="Visto / Leído">Visto / Leído</option>
+                <option value="Viendo / Leyendo">Viendo / Leyendo</option>
+                <option value="En pausa">En pausa</option>
+                <option value="Pendiente">Pendiente</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-2.5 rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="input-spoiler" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" />
+              <span class="text-xs sm:text-sm text-slate-200 font-medium">Contiene spoilers</span>
+            </label>
+          </div>
+
+          <div>
+            <label for="input-comment" class="block text-xs font-medium text-slate-300 mb-1.5">Tu reseña <span class="text-rose-400">*</span></label>
+            <textarea id="input-comment" required rows="3" placeholder="¿Qué te pareció la historia, animación, dibujo o personajes?" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"></textarea>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" id="btn-submit" class="w-full sm:w-auto rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm px-6 py-3 shadow-lg shadow-cyan-500/20 transition">
+              Publicar reseña
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="reviews-heading" class="space-y-5">
+        <div id="featured-review-container" class="hidden"></div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <h2 id="reviews-heading" class="text-xl sm:text-2xl font-bold text-white">Reseñas de la comunidad</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-filter="all" class="filter-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition">Todos</button>
+            <button type="button" data-filter="Anime" class="filter-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition">Animes</button>
+            <button type="button" data-filter="Manga" class="filter-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition">Mangas</button>
+            <button type="button" id="btn-restore-defaults" class="ml-auto sm:ml-2 px-3 py-2 rounded-xl text-xs font-medium border border-slate-700 text-slate-300 hover:bg-slate-800 transition">
+              Restaurar ejemplos
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-900/60 border border-slate-800 rounded-2xl p-3.5">
+          <input type="text" id="filter-search" placeholder="Buscar en reseñas..." class="rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+          <select id="filter-genre" class="rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <option value="all">Todos los géneros</option>
+          </select>
+          <select id="filter-sort" class="rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <option value="newest">Más recientes</option>
+            <option value="highest">Mejor calificadas</option>
+            <option value="lowest">Peor calificadas</option>
+          </select>
+          <button type="button" id="btn-clear-filters" class="rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-sm font-medium text-slate-200 px-4 py-2 transition">
+            Limpiar filtros
+          </button>
+        </div>
+
+        <div id="reviews-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </section>
+    </div>
+
+    <section id="view-profile" class="hidden space-y-8" aria-labelledby="profile-heading">
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col md:flex-row gap-6 md:items-start">
+          <div class="flex flex-col items-center text-center md:w-64 shrink-0 bg-slate-950/70 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="relative w-24 h-24">
+              <div class="relative w-full h-full rounded-full overflow-hidden bg-slate-800 border-2 border-cyan-400/50 flex items-center justify-center">
+                <span id="profile-avatar-initials" class="text-2xl font-extrabold text-cyan-300 select-none">UO</span>
+                <img id="profile-avatar-img" src="" alt="Foto de perfil" class="absolute inset-0 w-full h-full object-cover hidden" />
+              </div>
+              <input type="file" id="profile-avatar-file" accept="image/*" class="hidden" />
+              <button type="button" id="btn-edit-avatar" title="Cambiar foto de perfil" class="absolute bottom-0 right-0 z-10 w-8 h-8 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 border-2 border-slate-950 flex items-center justify-center transition cursor-pointer">✎</button>
+            </div>
+            <button type="button" id="btn-remove-avatar" class="hidden text-[11px] font-medium text-rose-400 hover:text-rose-300">Quitar foto</button>
+            <div>
+              <h2 id="profile-heading" class="text-lg font-bold text-white break-words">Usuario Otaku</h2>
+              <p id="profile-display-bio" class="text-xs text-slate-400 mt-1">Apasionado del anime y manga.</p>
+            </div>
+            <div class="w-full grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80">
+              <div class="bg-slate-900 rounded-xl p-2">
+                <div id="profile-stat-total" class="text-sm font-bold text-white">0</div>
+                <div class="text-[10px] text-slate-400">Reseñas</div>
+              </div>
+              <div class="bg-slate-900 rounded-xl p-2">
+                <div id="profile-stat-avg" class="text-sm font-bold text-amber-400">0.0 ★</div>
+                <div class="text-[10px] text-slate-400">Promedio</div>
+              </div>
+              <div class="bg-slate-900 rounded-xl p-2">
+                <div id="profile-stat-split" class="text-sm font-bold text-cyan-400">0/0</div>
+                <div class="text-[10px] text-slate-400">A / M</div>
+              </div>
+            </div>
+          </div>
+
+          <form id="profile-form" class="flex-1 space-y-4">
+            <div>
+              <h3 class="text-lg font-bold text-white">Configuración de tu cuenta</h3>
+              <p class="text-xs sm:text-sm text-slate-400">Personaliza tu nombre y biografía. Pulsa el lápiz en tu foto para subir una imagen desde tu dispositivo.</p>
+            </div>
+            <div>
+              <label for="profile-input-name" class="block text-xs font-medium text-slate-300 mb-1.5">Nombre de usuario <span class="text-rose-400">*</span></label>
+              <input type="text" id="profile-input-name" required maxlength="40" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            </div>
+            <div>
+              <label for="profile-input-bio" class="block text-xs font-medium text-slate-300 mb-1.5">Biografía corta (opcional)</label>
+              <textarea id="profile-input-bio" rows="2" maxlength="160" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"></textarea>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="w-full sm:w-auto rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 font-bold text-sm px-6 py-2.5 transition">Guardar perfil</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-xl font-bold text-white">Mis mangas y animes reseñados</h3>
+            <p class="text-xs sm:text-sm text-slate-400">Historial completo con tu crítica y puntuación.</p>
+          </div>
+          <button type="button" id="btn-go-new-review" class="self-start sm:self-auto rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-xs font-semibold px-4 py-2 transition">+ Escribir nueva reseña</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-white">Distribución de estrellas</h4>
+              <span class="text-[11px] text-slate-400">Tus calificaciones</span>
+            </div>
+            <div id="rating-distribution" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-white">Mis 3 Favoritos</h4>
+                <span id="favorites-count" class="text-[11px] text-rose-400 font-semibold">0/3</span>
+              </div>
+              <div id="profile-favorites-list" class="grid grid-cols-3 gap-2"></div>
+            </div>
+            <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400">Respaldo de datos (.json)</span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-export-json" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">Exportar JSON</button>
+                <button type="button" id="btn-import-json" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 border border-slate-700 text-slate-200">Importar JSON</button>
+                <input type="file" id="input-import-json" accept="application/json,.json" class="hidden" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" id="profile-status-tabs">
+          <button type="button" data-status-filter="all" class="profile-status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition">Todos</button>
+          <button type="button" data-status-filter="Visto / Leído" class="profile-status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition">Visto / Leído</button>
+          <button type="button" data-status-filter="Viendo / Leyendo" class="profile-status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition">Viendo / Leyendo</button>
+          <button type="button" data-status-filter="En pausa" class="profile-status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition">En pausa</button>
+          <button type="button" data-status-filter="Pendiente" class="profile-status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition">Pendiente</button>
+        </div>
+
+        <div id="profile-reviews-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 mt-12 py-6 text-center text-xs text-slate-500">
+    OtakuScore · Proyecto educativo en HTML, CSS y JavaScript puro · Datos guardados en tu navegador (localStorage)
+  </footer>
+
+  <div id="detail-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/80 shadow-2xl">
+      <div class="flex flex-col sm:flex-row">
+        <div id="detail-cover-wrap" class="sm:w-56 h-64 sm:h-auto shrink-0 bg-slate-800 relative overflow-hidden"></div>
+        <div class="flex-1 p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                  <span id="detail-type" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300"></span>
+                  <span id="detail-genre" class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-800 text-slate-300"></span>
+                  <span id="detail-status" class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300"></span>
+                </div>
+                <h2 id="detail-modal-title" class="text-xl font-bold text-white leading-snug"></h2>
+              </div>
+              <button type="button" id="btn-close-detail" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <div id="detail-stars" class="flex items-center gap-0.5"></div>
+              <span id="detail-score" class="text-xs font-bold text-amber-400"></span>
+              <span id="detail-date" class="ml-auto text-[11px] text-slate-400"></span>
+            </div>
+            <p id="detail-comment" class="text-sm text-slate-200 leading-relaxed whitespace-pre-line"></p>
+          </div>
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-800">
+            <button type="button" id="btn-detail-share" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-200">Compartir</button>
+            <button type="button" id="btn-detail-edit" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950">Editar reseña</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="report-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700/80 shadow-2xl overflow-hidden">
+      <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-800">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full mb-1.5">Solo visible para el administrador</span>
+          <h2 class="text-lg font-bold text-white">Reportar un problema</h2>
+        </div>
+        <button type="button" id="btn-close-report" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+      </div>
+      <form id="report-form" class="p-5 space-y-4">
+        <select id="report-category" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white">
+          <option value="No carga la foto / portada">No carga la foto / portada</option>
+          <option value="Anime o manga no encontrado">Anime o manga no encontrado</option>
+          <option value="Error visual o botón no funciona">Error visual o botón no funciona</option>
+          <option value="Otro problema">Otro problema</option>
+        </select>
+        <input type="text" id="report-title" placeholder="Anime o manga afectado (opcional)" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
+        <textarea id="report-message" required rows="3" placeholder="Describe qué sucedió..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white"></textarea>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" id="btn-cancel-report" class="rounded-xl border border-slate-700 bg-slate-800 text-xs font-semibold text-slate-200 px-4 py-2.5">Cancelar</button>
+          <button type="submit" class="rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-5 py-2.5">Enviar reporte privado</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 max-w-xs rounded-xl bg-slate-800 border border-cyan-500/40 px-4 py-3 text-sm font-medium text-white shadow-2xl opacity-0 translate-y-3 pointer-events-none transition-all duration-300"></div>
+
+  <script>
+    const STORAGE_KEY = 'otakuscore_reviews_v6';
+    const PROFILE_STORAGE_KEY = 'otakuscore_profile_v1';
+    const REPORTS_STORAGE_KEY = 'otakuscore_reports_v1';
+    const THEME_STORAGE_KEY = 'otakuscore_theme_v1';
+    const MAX_FAVORITES = 3;
+    const MAX_CATALOG_GENRES = 3;
+    const RATING_LABELS = { 1: '1/5 · Mala', 2: '2/5 · Regular', 3: '3/5 · Buena', 4: '4/5 · Muy buena', 5: '5/5 · Obra maestra' };
+    const DEFAULT_PROFILE = { name: 'Usuario Otaku', avatar: '', bio: 'Apasionado del anime y manga.' };
+
+    const TRENDING_TITLES = [
+      { rank: 1, title: 'Solo Leveling', type: 'Anime', genre: 'Acción', rating: '4.9', cover: 'https://cdn.myanimelist.net/images/anime/1801/142390l.jpg' },
+      { rank: 2, title: 'Jujutsu Kaisen', type: 'Anime', genre: 'Acción', rating: '4.8', cover: 'https://cdn.myanimelist.net/images/anime/1171/109222l.jpg' },
+      { rank: 3, title: 'Dandadan', type: 'Anime', genre: 'Ciencia ficción', rating: '4.8', cover: 'https://cdn.myanimelist.net/images/anime/1584/143719l.jpg' },
+      { rank: 4, title: "Frieren: Beyond Journey's End", type: 'Anime', genre: 'Fantasía', rating: '5.0', cover: 'https://cdn.myanimelist.net/images/anime/1015/138006l.jpg' },
+      { rank: 5, title: 'One Piece', type: 'Manga', genre: 'Aventura', rating: '4.9', cover: 'https://cdn.myanimelist.net/images/manga/2/253146l.jpg' }
+    ];
+
+    const LOCAL_CATALOG = [
+      { title: 'Dragon Ball', type: 'Anime', genre: 'Aventura', year: 1986, cover: 'https://cdn.myanimelist.net/images/anime/1887/92364l.jpg' },
+      { title: 'Dragon Ball Z', type: 'Anime', genre: 'Acción', year: 1989, cover: 'https://cdn.myanimelist.net/images/anime/1277/142022l.jpg' },
+      { title: 'Dragon Ball GT', type: 'Anime', genre: 'Aventura', year: 1996, cover: 'https://cdn.myanimelist.net/images/anime/11/20727l.jpg' },
+      { title: 'Jujutsu Kaisen', type: 'Anime', genre: 'Acción', year: 2020, cover: 'https://cdn.myanimelist.net/images/anime/1171/109222l.jpg' },
+      { title: 'Vinland Saga', type: 'Anime', genre: 'Drama', year: 2019, cover: 'https://cdn.myanimelist.net/images/anime/1500/103005l.jpg' },
+      { title: 'Bleach', type: 'Anime', genre: 'Acción', year: 2004, cover: 'https://cdn.myanimelist.net/images/anime/3/40451l.jpg' },
+      { title: 'Fullmetal Alchemist: Brotherhood', type: 'Anime', genre: 'Aventura', year: 2009, cover: 'https://cdn.myanimelist.net/images/anime/1208/94745l.jpg' },
+      { title: 'Attack on Titan', type: 'Anime', genre: 'Acción', year: 2013, cover: 'https://cdn.myanimelist.net/images/anime/10/47347l.jpg' },
+      { title: 'Cowboy Bebop', type: 'Anime', genre: 'Ciencia ficción', year: 1998, cover: 'https://cdn.myanimelist.net/images/anime/4/19644l.jpg' },
+      { title: 'Solo Leveling', type: 'Anime', genre: 'Acción', year: 2024, cover: 'https://cdn.myanimelist.net/images/anime/1801/142390l.jpg' },
+      { title: 'Dandadan', type: 'Anime', genre: 'Ciencia ficción', year: 2024, cover: 'https://cdn.myanimelist.net/images/anime/1584/143719l.jpg' },
+      { title: "Frieren: Beyond Journey's End", type: 'Anime', genre: 'Fantasía', year: 2023, cover: 'https://cdn.myanimelist.net/images/anime/1015/138006l.jpg' },
+      { title: 'Berserk', type: 'Manga', genre: 'Fantasía oscura', year: 1989, cover: 'https://cdn.myanimelist.net/images/manga/1/157897l.jpg' },
+      { title: 'Vagabond', type: 'Manga', genre: 'Drama', year: 1998, cover: 'https://cdn.myanimelist.net/images/manga/1/259070l.jpg' },
+      { title: 'One Piece', type: 'Manga', genre: 'Aventura', year: 1997, cover: 'https://cdn.myanimelist.net/images/manga/2/253146l.jpg' },
+      { title: 'Monster', type: 'Manga', genre: 'Misterio', year: 1994, cover: 'https://cdn.myanimelist.net/images/manga/3/258224l.jpg' }
+    ];
+
+    const DEFAULT_REVIEWS = [
+      { id: 'default-bleach', title: 'Bleach', type: 'Anime', genre: 'Acción', score: 5, status: 'Visto / Leído', spoiler: false, likes: 3, favorite: true, comment: 'Una banda sonora increíble, batallas memorables y el diseño de personajes de Tite Kubo lo vuelven un clásico imprescindible.', cover: 'https://cdn.myanimelist.net/images/anime/3/40451l.jpg', date: '2026-12-20T18:00:00.000Z' },
+      { id: 'default-fmab', title: 'Fullmetal Alchemist: Brotherhood', type: 'Anime', genre: 'Aventura', score: 5, status: 'Visto / Leído', spoiler: false, likes: 2, favorite: true, comment: 'Historia cerrada de principio a fin, personajes muy bien escritos y un equilibrio perfecto entre acción y drama.', cover: 'https://cdn.myanimelist.net/images/anime/1208/94745l.jpg', date: '2026-12-18T14:30:00.000Z' },
+      { id: 'default-berserk', title: 'Berserk', type: 'Manga', genre: 'Fantasía oscura', score: 5, status: 'Viendo / Leyendo', spoiler: false, likes: 4, favorite: false, comment: 'El nivel de detalle en el dibujo de Kentaro Miura y la evolución emocional de Guts hacen de este manga una obra maestra.', cover: 'https://cdn.myanimelist.net/images/manga/1/157897l.jpg', date: '2026-12-15T11:20:00.000Z' },
+      { id: 'default-bebop', title: 'Cowboy Bebop', type: 'Anime', genre: 'Ciencia ficción', score: 5, status: 'Visto / Leído', spoiler: false, likes: 1, favorite: false, comment: 'Estilo visual único, música jazz inolvidable y episodios autoconclusivos memorables.', cover: 'https://cdn.myanimelist.net/images/anime/4/19644l.jpg', date: '2026-12-12T20:10:00.000Z' },
+      { id: 'default-aot', title: 'Attack on Titan', type: 'Anime', genre: 'Acción', score: 4, status: 'En pausa', spoiler: true, likes: 2, favorite: false, comment: 'Tensión constante, giros inesperados y animación espectacular en sus combates más intensos.', cover: 'https://cdn.myanimelist.net/images/anime/10/47347l.jpg', date: '2026-12-10T16:45:00.000Z' },
+      { id: 'default-vagabond', title: 'Vagabond', type: 'Manga', genre: 'Drama', score: 5, status: 'Pendiente', spoiler: false, likes: 1, favorite: false, comment: 'Una exploración profunda sobre la disciplina y el propósito humano con un trazo extraordinario.', cover: 'https://cdn.myanimelist.net/images/manga/1/259070l.jpg', date: '2026-12-08T09:15:00.000Z' }
+    ];
+
+    const ALL_GENRES = ['Acción', 'Aventura', 'Fantasía', 'Fantasía oscura', 'Ciencia ficción', 'Drama', 'Comedia', 'Misterio', 'Romance', 'Deportes', 'Terror', 'Otro'];
+
+    // DOM refs
+    const statTotal = document.getElementById('stat-total');
+    const statAverage = document.getElementById('stat-average');
+    const statAnime = document.getElementById('stat-anime');
+    const statManga = document.getElementById('stat-manga');
+    const navTabs = Array.from(document.querySelectorAll('.nav-tab'));
+    const viewHome = document.getElementById('view-home');
+    const viewProfile = document.getElementById('view-profile');
+    const navAvatarInitials = document.getElementById('nav-avatar-initials');
+    const navAvatarImg = document.getElementById('nav-avatar-img');
+    const navProfileName = document.getElementById('nav-profile-name');
+    const trendingGrid = document.getElementById('trending-grid');
+    const formSection = document.getElementById('form-section');
+    const formTitle = document.getElementById('form-title');
+    const editBanner = document.getElementById('edit-banner');
+    const editBannerText = document.getElementById('edit-banner-text');
+    const btnCancelEdit = document.getElementById('btn-cancel-edit');
+    const btnManualFocus = document.getElementById('btn-manual-focus');
+    const catalogType = document.getElementById('catalog-type');
+    const catalogGenreWrapper = document.getElementById('catalog-genre-wrapper');
+    const btnCatalogGenre = document.getElementById('btn-catalog-genre');
+    const catalogGenreLabel = document.getElementById('catalog-genre-label');
+    const catalogGenrePanel = document.getElementById('catalog-genre-panel');
+    const catalogGenreOptions = document.getElementById('catalog-genre-options');
+    const catalogGenreHint = document.getElementById('catalog-genre-hint');
+    const btnClearCatalogGenres = document.getElementById('btn-clear-catalog-genres');
+    const catalogActiveGenres = document.getElementById('catalog-active-genres');
+    const catalogSearchInput = document.getElementById('catalog-search-input');
+    const btnJikanSearch = document.getElementById('btn-jikan-search');
+    const catalogStatus = document.getElementById('catalog-status');
+    const catalogResults = document.getElementById('catalog-results');
+    const reviewForm = document.getElementById('review-form');
+    const inputTitle = document.getElementById('input-title');
+    const inputType = document.getElementById('input-type');
+    const inputGenre = document.getElementById('input-genre');
+    const inputCover = document.getElementById('input-cover');
+    const coverPreviewImg = document.getElementById('cover-preview-img');
+    const selectedTitlePreview = document.getElementById('selected-title-preview');
+    const selectedMetaPreview = document.getElementById('selected-meta-preview');
+    const coverPreviewText = document.getElementById('cover-preview-text');
+    const starBtns = Array.from(document.querySelectorAll('.star-btn'));
+    const ratingLabel = document.getElementById('rating-label');
+    const inputStatus = document.getElementById('input-status');
+    const inputSpoiler = document.getElementById('input-spoiler');
+    const inputComment = document.getElementById('input-comment');
+    const btnSubmit = document.getElementById('btn-submit');
+    const filterTabs = Array.from(document.querySelectorAll('.filter-tab'));
+    const filterSearch = document.getElementById('filter-search');
+    const filterGenre = document.getElementById('filter-genre');
+    const filterSort = document.getElementById('filter-sort');
+    const btnClearFilters = document.getElementById('btn-clear-filters');
+    const btnRestoreDefaults = document.getElementById('btn-restore-defaults');
+    const featuredReviewContainer = document.getElementById('featured-review-container');
+    const reviewsList = document.getElementById('reviews-list');
+    const btnThemeToggle = document.getElementById('btn-theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeLabel = document.getElementById('theme-label');
+    const profileAvatarInitials = document.getElementById('profile-avatar-initials');
+    const profileAvatarImg = document.getElementById('profile-avatar-img');
+    const profileAvatarFile = document.getElementById('profile-avatar-file');
+    const btnEditAvatar = document.getElementById('btn-edit-avatar');
+    const btnRemoveAvatar = document.getElementById('btn-remove-avatar');
+    const profileHeading = document.getElementById('profile-heading');
+    const profileDisplayBio = document.getElementById('profile-display-bio');
+    const profileStatTotal = document.getElementById('profile-stat-total');
+    const profileStatAvg = document.getElementById('profile-stat-avg');
+    const profileStatSplit = document.getElementById('profile-stat-split');
+    const profileForm = document.getElementById('profile-form');
+    const profileInputName = document.getElementById('profile-input-name');
+    const profileInputBio = document.getElementById('profile-input-bio');
+    const btnGoNewReview = document.getElementById('btn-go-new-review');
+    const ratingDistribution = document.getElementById('rating-distribution');
+    const favoritesCount = document.getElementById('favorites-count');
+    const profileFavoritesList = document.getElementById('profile-favorites-list');
+    const btnExportJson = document.getElementById('btn-export-json');
+    const btnImportJson = document.getElementById('btn-import-json');
+    const inputImportJson = document.getElementById('input-import-json');
+    const profileStatusTabs = Array.from(document.querySelectorAll('.profile-status-tab'));
+    const profileReviewsList = document.getElementById('profile-reviews-list');
+    const detailModal = document.getElementById('detail-modal');
+    const detailCoverWrap = document.getElementById('detail-cover-wrap');
+    const detailType = document.getElementById('detail-type');
+    const detailGenre = document.getElementById('detail-genre');
+    const detailStatus = document.getElementById('detail-status');
+    const detailModalTitle = document.getElementById('detail-modal-title');
+    const detailStars = document.getElementById('detail-stars');
+    const detailScore = document.getElementById('detail-score');
+    const detailDate = document.getElementById('detail-date');
+    const detailComment = document.getElementById('detail-comment');
+    const btnCloseDetail = document.getElementById('btn-close-detail');
+    const btnDetailShare = document.getElementById('btn-detail-share');
+    const btnDetailEdit = document.getElementById('btn-detail-edit');
+    const btnOpenReport = document.getElementById('btn-open-report');
+    const reportModal = document.getElementById('report-modal');
+    const btnCloseReport = document.getElementById('btn-close-report');
+    const btnCancelReport = document.getElementById('btn-cancel-report');
+    const reportForm = document.getElementById('report-form');
+    const reportCategory = document.getElementById('report-category');
+    const reportTitle = document.getElementById('report-title');
+    const reportMessage = document.getElementById('report-message');
+    const authGate = document.getElementById('auth-gate');
+    const authMockForm = document.getElementById('auth-mock-form');
+    const authEmail = document.getElementById('auth-email');
+    const authPassword = document.getElementById('auth-password');
+    const authRegisterForm = document.getElementById('auth-register-form');
+    const authRegisterName = document.getElementById('auth-register-name');
+    const authRegisterEmail = document.getElementById('auth-register-email');
+    const authRegisterPassword = document.getElementById('auth-register-password');
+    const btnOpenRegister = document.getElementById('btn-open-register');
+    const btnBackFromRegister = document.getElementById('btn-back-from-register');
+    const authForgotForm = document.getElementById('auth-forgot-form');
+    const authForgotEmail = document.getElementById('auth-forgot-email');
+    const btnOpenForgot = document.getElementById('btn-open-forgot');
+    const btnBackToLogin = document.getElementById('btn-back-to-login');
+    const btnAuthGoogle = document.getElementById('btn-auth-google');
+    const btnAuthDemo = document.getElementById('btn-auth-demo');
+    const btnLogoutMock = document.getElementById('btn-logout-mock');
+    const toastEl = document.getElementById('toast');
+
+    let reviews = [];
+    let userProfile = { ...DEFAULT_PROFILE };
+    let activeFilterType = 'all';
+    let selectedCatalogGenres = [];
+    let selectedRating = 5;
+    let activeProfileStatus = 'all';
+    const revealedSpoilers = new Set();
+    let editingId = null;
+    let detailReviewId = null;
+    let jikanDebounceTimer = null;
+    let pendingDeleteId = null;
+    let deleteTimer = null;
+    let toastTimer = null;
+
+    function escapeHTML(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function getInitials(text) {
+      const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return 'OS';
+      if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+    function formatDate(isoString) {
+      try { return new Date(isoString).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }); }
+      catch { return ''; }
+    }
+    function showToast(message) {
+      if (!toastEl) return;
+      toastEl.textContent = message;
+      toastEl.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none'), 2800);
+    }
+    function buildStarsHTML(score, sizeClass = 'text-base') {
+      const num = Math.max(1, Math.min(5, Number(score) || 0));
+      let html = '';
+      for (let i = 1; i <= 5; i++) html += `<span class="${sizeClass} leading-none ${i <= num ? 'text-amber-400' : 'text-slate-700'}">★</span>`;
+      return html;
+    }
+    function buildPlaceholderHTML(title) {
+      return `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 text-center px-3"><span class="text-3xl font-extrabold text-cyan-400/90">${escapeHTML(getInitials(title))}</span><span class="text-[10px] text-slate-400 mt-1 line-clamp-1">${escapeHTML(title)}</span></div>`;
+    }
+    function handleImgError(imgEl) {
+      imgEl.outerHTML = buildPlaceholderHTML(imgEl.dataset.title || 'OS');
+    }
+
+    // Theme
+    function loadTheme() {
+      try { return localStorage.getItem(THEME_STORAGE_KEY) || 'dark'; } catch { return 'dark'; }
+    }
+    function applyTheme(theme) {
+      const isLight = theme === 'light';
+      document.documentElement.classList.toggle('light-mode', isLight);
+      if (themeIcon) themeIcon.textContent = isLight ? '🌙' : '☀️';
+      if (themeLabel) themeLabel.textContent = isLight ? 'Oscuro' : 'Claro';
+      try { localStorage.setItem(THEME_STORAGE_KEY, theme); } catch {}
+    }
+    btnThemeToggle.addEventListener('click', () => {
+      const next = document.documentElement.classList.contains('light-mode') ? 'dark' : 'light';
+      applyTheme(next);
+    });
+
+    // Storage
+    function loadReviews() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) ? parsed : DEFAULT_REVIEWS.map(x => ({ ...x }));
+      } catch { return DEFAULT_REVIEWS.map(x => ({ ...x })); }
+    }
+    function saveReviews() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews)); } catch { showToast('No se pudo guardar en localStorage.'); }
+    }
+    function loadProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return { name: parsed?.name || DEFAULT_PROFILE.name, avatar: parsed?.avatar || '', bio: parsed?.bio || '' };
+      } catch { return { ...DEFAULT_PROFILE }; }
+    }
+    function saveProfile() {
+      try { localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(userProfile)); } catch { showToast('No se pudo guardar el perfil.'); }
+    }
+    function saveReport(report) {
+      try {
+        const list = JSON.parse(localStorage.getItem(REPORTS_STORAGE_KEY) || '[]');
+        list.unshift(report);
+        localStorage.setItem(REPORTS_STORAGE_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    // Modals
+    function openDetailModal(id) {
+      const r = reviews.find(x => x.id === id);
+      if (!r) return;
+      detailReviewId = r.id;
+      detailCoverWrap.innerHTML = r.cover
+        ? `<img src="${escapeHTML(r.cover)}" alt="${escapeHTML(r.title)}" data-title="${escapeHTML(r.title)}" class="w-full h-full object-cover" onerror="handleImgError(this)" />`
+        : buildPlaceholderHTML(r.title);
+      detailType.textContent = r.type || 'Anime';
+      detailGenre.textContent = r.genre || 'Otro';
+      detailStatus.textContent = r.status || 'Visto / Leído';
+      detailModalTitle.textContent = r.title;
+      detailStars.innerHTML = buildStarsHTML(r.score, 'text-base');
+      detailScore.textContent = `${r.score}/5`;
+      detailDate.textContent = formatDate(r.date);
+      detailComment.textContent = r.comment;
+      detailModal.classList.remove('hidden');
+    }
+    function closeDetailModal() {
+      detailModal.classList.add('hidden');
+      detailReviewId = null;
+    }
+    btnCloseDetail.addEventListener('click', closeDetailModal);
+    detailModal.addEventListener('click', e => { if (e.target === detailModal) closeDetailModal(); });
+    btnDetailEdit.addEventListener('click', () => {
+      const id = detailReviewId;
+      closeDetailModal();
+      if (id) startEdit(id);
+    });
+    btnDetailShare.addEventListener('click', () => {
+      const r = reviews.find(x => x.id === detailReviewId);
+      if (!r) return;
+      const text = `${r.title} (${r.score}/5 ★) — ${r.comment}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Reseña copiada al portapapeles.')).catch(() => showToast('No se pudo copiar.'));
+      } else {
+        showToast('Reseña lista para compartir.');
+      }
+    });
+
+    function openReportModal() { reportModal.classList.remove('hidden'); }
+    function closeReportModal() { reportModal.classList.add('hidden'); }
+    btnOpenReport.addEventListener('click', openReportModal);
+    btnCloseReport.addEventListener('click', closeReportModal);
+    btnCancelReport.addEventListener('click', closeReportModal);
+    reportModal.addEventListener('click', e => { if (e.target === reportModal) closeReportModal(); });
+
+    // Maqueta visual de Login (solo UI; no almacena contraseñas)
+    function unlockAuthGate(message) {
+      authGate.classList.add('hidden');
+      document.body.classList.remove('auth-locked');
+      if (message) showToast(message);
+    }
+    function lockAuthGate() {
+      authGate.classList.remove('hidden');
+      document.body.classList.add('auth-locked');
+      authPassword.value = '';
+      showLoginView();
+    }
+    function showForgotView() {
+      authMockForm.classList.add('hidden');
+      authRegisterForm.classList.add('hidden');
+      authForgotForm.classList.remove('hidden');
+      authForgotEmail.value = authEmail.value.trim();
+      authForgotEmail.focus();
+    }
+    function showRegisterView() {
+      authMockForm.classList.add('hidden');
+      authForgotForm.classList.add('hidden');
+      authRegisterForm.classList.remove('hidden');
+      authRegisterEmail.value = authEmail.value.trim();
+      authRegisterName.focus();
+    }
+    function showLoginView() {
+      authForgotForm.classList.add('hidden');
+      authRegisterForm.classList.add('hidden');
+      authMockForm.classList.remove('hidden');
+    }
+    // Los envíos de login, registro, recuperación, Google y cierre de sesión se manejan abajo con Firebase Auth.
+    btnOpenRegister.addEventListener('click', showRegisterView);
+    btnBackFromRegister.addEventListener('click', showLoginView);
+    btnOpenForgot.addEventListener('click', showForgotView);
+    btnBackToLogin.addEventListener('click', showLoginView);
+    btnAuthDemo.addEventListener('click', () => {
+      unlockAuthGate('Entraste en modo demo.');
+    });
+    btnLogoutMock.addEventListener('click', lockAuthGate);
+
+    reportForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const msg = reportMessage.value.trim();
+      if (!msg) return;
+      const reportPayload = { id: `rep-${Date.now()}`, category: reportCategory.value, title: reportTitle.value.trim(), message: msg, date: new Date().toISOString() };
+      saveReport(reportPayload);
+      reportForm.reset();
+      closeReportModal();
+      showToast('Reporte enviado (modo local).');
+    });
+
+    // Form helpers
+    function updateSelectionPreview() {
+      const title = inputTitle.value.trim();
+      selectedTitlePreview.textContent = title;
+      selectedTitlePreview.classList.toggle('hidden', !title);
+      selectedMetaPreview.textContent = `${inputType.value || 'Anime'} · ${inputGenre.value || 'Otro'}`;
+      selectedMetaPreview.classList.toggle('hidden', !title);
+    }
+    function updateCoverPreview(url) {
+      updateSelectionPreview();
+      const trimmed = String(url || '').trim();
+      if (!trimmed) {
+        coverPreviewImg.classList.add('hidden');
+        coverPreviewImg.src = '';
+        coverPreviewText.textContent = 'Si el anime o manga no está cargado en la página, se mostrará con sus iniciales.';
+        return;
+      }
+      coverPreviewImg.onload = () => { coverPreviewImg.classList.remove('hidden'); coverPreviewText.textContent = 'Portada cargada automáticamente.'; };
+      coverPreviewImg.onerror = () => { coverPreviewImg.classList.add('hidden'); coverPreviewText.textContent = 'No se pudo cargar la portada; se mostrará con sus iniciales.'; };
+      coverPreviewImg.src = trimmed;
+    }
+    function paintStars(hoverValue) {
+      const active = hoverValue > 0 ? hoverValue : selectedRating;
+      starBtns.forEach(btn => {
+        const val = Number(btn.dataset.star);
+        btn.classList.toggle('text-amber-400', val <= active);
+        btn.classList.toggle('text-slate-700', val > active);
+      });
+      ratingLabel.textContent = RATING_LABELS[active] || `${active}/5`;
+    }
+    starBtns.forEach(btn => {
+      const val = Number(btn.dataset.star);
+      btn.addEventListener('mouseenter', () => paintStars(val));
+      btn.addEventListener('mouseleave', () => paintStars(0));
+      btn.addEventListener('click', () => { selectedRating = val; paintStars(0); });
+    });
+
+    function selectTitleForReview(item) {
+      cancelEdit();
+      inputTitle.value = item.title || '';
+      inputType.value = item.type === 'Manga' ? 'Manga' : 'Anime';
+      inputGenre.value = item.genre || 'Otro';
+      inputCover.value = item.cover || '';
+      updateCoverPreview(inputCover.value);
+      formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      inputComment.focus();
+      showToast(`"${item.title}" cargado.`);
+    }
+
+    function renderTrending() {
+      trendingGrid.innerHTML = TRENDING_TITLES.map(item => `
+        <article class="trending-card group shrink-0 w-[160px] sm:w-[180px] md:w-auto snap-start bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+          <div class="trending-cover">
+            <img src="${escapeHTML(item.cover)}" alt="${escapeHTML(item.title)}" data-title="${escapeHTML(item.title)}" loading="lazy" onerror="handleImgError(this)" />
+            <span class="absolute top-2 left-2 bg-slate-950/85 border border-cyan-400/40 text-cyan-300 font-extrabold text-xs px-2 py-0.5 rounded-lg">#${item.rank}</span>
+            <span class="absolute top-2 right-2 bg-slate-950/85 text-amber-400 font-bold text-[11px] px-1.5 py-0.5 rounded-lg">★ ${escapeHTML(item.rating)}</span>
+          </div>
+          <div class="p-3 flex flex-col flex-1 justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-white line-clamp-2">${escapeHTML(item.title)}</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">${escapeHTML(item.type)} · ${escapeHTML(item.genre)}</p>
+            </div>
+            <button type="button" data-trending-index="${item.rank - 1}" class="btn-trending-review w-full rounded-xl bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 text-[11px] font-semibold py-1.5 transition">Reseñar</button>
+          </div>
+        </article>
+      `).join('');
+      trendingGrid.querySelectorAll('.btn-trending-review').forEach(btn => {
+        btn.addEventListener('click', () => { const item = TRENDING_TITLES[Number(btn.dataset.trendingIndex)]; if (item) selectTitleForReview(item); });
+      });
+    }
+
+    function getAvailableCatalogGenres() {
+      const typeFilter = catalogType.value;
+      const fromCatalog = LOCAL_CATALOG.filter(item => typeFilter === 'all' || item.type === typeFilter).map(item => item.genre);
+      return Array.from(new Set([...fromCatalog, ...ALL_GENRES])).sort();
+    }
+    function renderCatalogGenreUI() {
+      const count = selectedCatalogGenres.length;
+      catalogGenreLabel.textContent = count > 0 ? `Género (${count}/${MAX_CATALOG_GENRES})` : 'Género';
+      catalogGenreHint.textContent = `${count} de ${MAX_CATALOG_GENRES} seleccionados`;
+      if (count > 0) {
+        catalogActiveGenres.classList.remove('hidden');
+        catalogActiveGenres.classList.add('flex');
+        catalogActiveGenres.innerHTML = selectedCatalogGenres.map(g => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-[11px] font-medium">${escapeHTML(g)}<button type="button" data-remove-genre="${escapeHTML(g)}">×</button></span>`).join('');
+        catalogActiveGenres.querySelectorAll('[data-remove-genre]').forEach(btn => {
+          btn.addEventListener('click', () => { selectedCatalogGenres = selectedCatalogGenres.filter(g => g !== btn.dataset.removeGenre); renderCatalogGenreUI(); searchLocalCatalog(); });
+        });
+      } else {
+        catalogActiveGenres.classList.add('hidden');
+        catalogActiveGenres.classList.remove('flex');
+        catalogActiveGenres.innerHTML = '';
+      }
+      const available = getAvailableCatalogGenres();
+      catalogGenreOptions.innerHTML = available.map(g => {
+        const isSelected = selectedCatalogGenres.includes(g);
+        const isDisabled = !isSelected && count >= MAX_CATALOG_GENRES;
+        return `<button type="button" data-genre-option="${escapeHTML(g)}" ${isDisabled ? 'disabled' : ''} class="flex items-center gap-1.5 text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium border ${isSelected ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200' : isDisabled ? 'bg-slate-950/40 border-slate-800 text-slate-600 cursor-not-allowed' : 'bg-slate-950 border-slate-800 text-slate-300'}"><span class="truncate">${escapeHTML(g)}</span></button>`;
+      }).join('');
+      catalogGenreOptions.querySelectorAll('[data-genre-option]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const g = btn.dataset.genreOption;
+          if (selectedCatalogGenres.includes(g)) selectedCatalogGenres = selectedCatalogGenres.filter(x => x !== g);
+          else if (selectedCatalogGenres.length < MAX_CATALOG_GENRES) selectedCatalogGenres.push(g);
+          renderCatalogGenreUI();
+          searchLocalCatalog();
+        });
+      });
+    }
+    function renderCatalogItems(items) {
+      if (!items.length) {
+        catalogResults.innerHTML = `<div class="col-span-full text-center py-4 text-xs text-slate-400">Sin coincidencias. Usa «Agregar a mano».</div>`;
+        return;
+      }
+      catalogResults.innerHTML = items.map((item, idx) => `
+        <button type="button" data-catalog-idx="${idx}" class="catalog-item text-left flex items-center gap-3 p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 transition">
+          <div class="w-10 h-14 rounded-lg overflow-hidden bg-slate-800 shrink-0 flex items-center justify-center">
+            ${item.cover ? `<img src="${escapeHTML(item.cover)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : `<span class="text-[10px] font-bold text-cyan-300">${escapeHTML(getInitials(item.title))}</span>`}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-white truncate">${escapeHTML(item.title)}</div>
+            <div class="text-[11px] text-slate-400 truncate">${escapeHTML(item.type)} · ${escapeHTML(item.genre)}</div>
+          </div>
+        </button>
+      `).join('');
+      catalogResults.querySelectorAll('.catalog-item').forEach(btn => {
+        btn.addEventListener('click', () => { const item = items[Number(btn.dataset.catalogIdx)]; if (item) selectTitleForReview(item); });
+      });
+    }
+    function searchLocalCatalog() {
+      const q = catalogSearchInput.value.trim().toLowerCase();
+      const typeFilter = catalogType.value;
+      const matches = LOCAL_CATALOG.filter(item => (typeFilter === 'all' || item.type === typeFilter) && (!selectedCatalogGenres.length || selectedCatalogGenres.includes(item.genre)) && (!q || item.title.toLowerCase().includes(q) || item.genre.toLowerCase().includes(q)));
+      catalogStatus.textContent = (q || selectedCatalogGenres.length) ? `${matches.length} resultado(s) en catálogo local.` : 'Mostrando sugerencias del catálogo local. Pulsa «Buscar en línea» para consultar Jikan API.';
+      renderCatalogItems(matches);
+    }
+    async function searchJikanOnline() {
+      const q = catalogSearchInput.value.trim();
+      if (!q) { showToast('Escribe un título para buscar en línea.'); return; }
+      const endpoint = catalogType.value === 'Manga' ? 'manga' : 'anime';
+      catalogStatus.textContent = `Buscando «${q}» en Jikan API...`;
+      btnJikanSearch.disabled = true;
+      try {
+        const res = await fetch(`https://api.jikan.moe/v4/${endpoint}?q=${encodeURIComponent(q)}&limit=9&sfw=true`);
+        const json = await res.json();
+        const mapped = (json.data || []).map(entry => ({
+          title: entry.title || 'Sin título',
+          type: endpoint === 'manga' ? 'Manga' : 'Anime',
+          genre: entry.genres?.[0]?.name || 'Otro',
+          cover: entry.images?.jpg?.large_image_url || entry.images?.jpg?.image_url || ''
+        }));
+        renderCatalogItems(mapped);
+        catalogStatus.textContent = `${mapped.length} resultado(s) en línea.`;
+      } catch {
+        searchLocalCatalog();
+      } finally {
+        btnJikanSearch.disabled = false;
+      }
+    }
+
+    catalogSearchInput.addEventListener('input', () => {
+      searchLocalCatalog();
+      clearTimeout(jikanDebounceTimer);
+      if (catalogSearchInput.value.trim().length >= 3) jikanDebounceTimer = setTimeout(searchJikanOnline, 500);
+    });
+    catalogType.addEventListener('change', () => { renderCatalogGenreUI(); searchLocalCatalog(); });
+    btnJikanSearch.addEventListener('click', () => { clearTimeout(jikanDebounceTimer); searchJikanOnline(); });
+    btnCatalogGenre.addEventListener('click', () => catalogGenrePanel.classList.toggle('hidden'));
+    btnClearCatalogGenres.addEventListener('click', () => { selectedCatalogGenres = []; renderCatalogGenreUI(); searchLocalCatalog(); });
+    document.addEventListener('click', e => { if (!catalogGenreWrapper.contains(e.target)) catalogGenrePanel.classList.add('hidden'); });
+    btnManualFocus.addEventListener('click', () => { cancelEdit(); catalogSearchInput.focus(); });
+    btnCancelEdit.addEventListener('click', cancelEdit);
+
+    // Stats & Reviews
+    function renderStats() {
+      const total = reviews.length;
+      const animeCount = reviews.filter(r => r.type === 'Anime').length;
+      const mangaCount = reviews.filter(r => r.type === 'Manga').length;
+      const avg = total ? (reviews.reduce((s, r) => s + Number(r.score || 0), 0) / total).toFixed(1) : '0.0';
+      statTotal.textContent = total;
+      statAverage.textContent = `${avg} ★`;
+      statAnime.textContent = animeCount;
+      statManga.textContent = mangaCount;
+      profileStatTotal.textContent = total;
+      profileStatAvg.textContent = `${avg} ★`;
+      profileStatSplit.textContent = `${animeCount}/${mangaCount}`;
+    }
+    function syncGenreFilterOptions() {
+      const current = filterGenre.value;
+      const genres = Array.from(new Set(reviews.map(r => r.genre).filter(Boolean))).sort();
+      filterGenre.innerHTML = `<option value="all">Todos los géneros</option>` + genres.map(g => `<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join('');
+      if (genres.includes(current)) filterGenre.value = current;
+    }
+    function updateFilterTabsUI() {
+      filterTabs.forEach(tab => {
+        const active = tab.dataset.filter === activeFilterType;
+        tab.className = active ? 'filter-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition' : 'filter-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-800 text-slate-300 transition';
+      });
+    }
+    function renderFeaturedReview() {
+      if (!reviews.length) { featuredReviewContainer.classList.add('hidden'); return; }
+      const best = [...reviews].sort((a, b) => (Number(b.score) - Number(a.score)) || ((Number(b.likes) || 0) - (Number(a.likes) || 0)))[0];
+      featuredReviewContainer.classList.remove('hidden');
+      featuredReviewContainer.innerHTML = `
+        <div class="flex flex-col sm:flex-row gap-4 items-center bg-gradient-to-r from-amber-500/10 via-slate-900/90 to-cyan-500/10 border border-amber-500/30 rounded-2xl p-4">
+          <div class="w-16 h-24 rounded-xl overflow-hidden bg-slate-800 shrink-0">
+            ${best.cover ? `<img src="${escapeHTML(best.cover)}" alt="${escapeHTML(best.title)}" data-title="${escapeHTML(best.title)}" class="w-full h-full object-cover" onerror="handleImgError(this)" />` : buildPlaceholderHTML(best.title)}
+          </div>
+          <div class="flex-1 min-w-0 text-center sm:text-left space-y-1">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-widest text-amber-400 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">★ Reseña destacada del mes</span>
+            <h3 class="text-lg font-bold text-white truncate">${escapeHTML(best.title)}</h3>
+            <p class="text-xs text-slate-300 line-clamp-2">${escapeHTML(best.comment)}</p>
+          </div>
+          <button type="button" data-open-detail="${escapeHTML(best.id)}" class="shrink-0 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">Leer completa</button>
+        </div>
+      `;
+      featuredReviewContainer.querySelector('[data-open-detail]')?.addEventListener('click', () => openDetailModal(best.id));
+    }
+
+    function renderReviews() {
+      renderStats();
+      renderFeaturedReview();
+      syncGenreFilterOptions();
+      updateFilterTabsUI();
+
+      const q = filterSearch.value.trim().toLowerCase();
+      const genre = filterGenre.value;
+      const sort = filterSort.value;
+      const filtered = reviews.filter(r => (activeFilterType === 'all' || r.type === activeFilterType) && (genre === 'all' || r.genre === genre) && (!q || r.title.toLowerCase().includes(q) || r.comment.toLowerCase().includes(q)));
+      filtered.sort((a, b) => sort === 'highest' ? Number(b.score) - Number(a.score) : sort === 'lowest' ? Number(a.score) - Number(b.score) : new Date(b.date) - new Date(a.date));
+
+      if (!filtered.length) {
+        reviewsList.innerHTML = `<div class="col-span-full bg-slate-900/50 border border-dashed border-slate-800 rounded-2xl p-10 text-center text-slate-400">No hay reseñas que coincidan.</div>`;
+      } else {
+        reviewsList.innerHTML = filtered.map(r => {
+          const isSpoiler = Boolean(r.spoiler);
+          const isRevealed = revealedSpoilers.has(r.id);
+          const isConfirming = pendingDeleteId === r.id;
+          return `
+            <article class="group bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden flex flex-col shadow-lg">
+              <div class="review-cover cursor-pointer" data-action="detail" data-id="${escapeHTML(r.id)}">
+                ${r.cover ? `<img src="${escapeHTML(r.cover)}" alt="${escapeHTML(r.title)}" data-title="${escapeHTML(r.title)}" loading="lazy" onerror="handleImgError(this)" />` : buildPlaceholderHTML(r.title)}
+                <span class="absolute top-3 left-3 ${r.type === 'Manga' ? 'bg-violet-500/90 text-white' : 'bg-cyan-500/90 text-slate-950'} text-[11px] font-bold px-2.5 py-1 rounded-lg">${escapeHTML(r.type)}</span>
+                <span class="absolute top-3 right-3 bg-slate-950/85 text-slate-200 text-[10px] font-semibold px-2 py-1 rounded-lg">${escapeHTML(r.status || 'Visto / Leído')}</span>
+                <span class="absolute bottom-3 left-3 bg-slate-950/80 text-slate-200 text-[11px] px-2.5 py-1 rounded-lg">${escapeHTML(r.genre)}</span>
+              </div>
+              <div class="p-4 flex flex-col flex-1 gap-3">
+                <div>
+                  <h3 class="text-base font-bold text-white cursor-pointer hover:text-cyan-300" data-action="detail" data-id="${escapeHTML(r.id)}">${escapeHTML(r.title)}</h3>
+                  <div class="flex items-center gap-2 mt-1">
+                    <div class="flex items-center gap-0.5">${buildStarsHTML(r.score)}</div>
+                    <span class="text-xs font-bold text-amber-400">${escapeHTML(r.score)}/5</span>
+                    ${isSpoiler ? `<span class="ml-auto text-[10px] font-semibold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-md">Spoiler</span>` : ''}
+                  </div>
+                </div>
+                <div class="relative flex-1">
+                  <p class="text-sm text-slate-300 leading-relaxed ${isSpoiler && !isRevealed ? 'blur-sm select-none' : ''}">${escapeHTML(r.comment)}</p>
+                  ${isSpoiler && !isRevealed ? `<button type="button" data-action="toggle-spoiler" data-id="${escapeHTML(r.id)}" class="absolute inset-0 m-auto w-fit h-fit px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Mostrar spoiler</button>` : ''}
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-800/80">
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-action="like" data-id="${escapeHTML(r.id)}" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 border border-slate-700 text-cyan-300">👍 ${Number(r.likes) || 0}</button>
+                    <button type="button" data-action="favorite" data-id="${escapeHTML(r.id)}" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 border border-slate-700 text-rose-300">${r.favorite ? '❤️' : '🤍'}</button>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-action="edit" data-id="${escapeHTML(r.id)}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-cyan-300 bg-cyan-500/10 border border-cyan-500/20">Editar</button>
+                    <button type="button" data-action="delete" data-id="${escapeHTML(r.id)}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${isConfirming ? 'bg-rose-500 text-white' : 'text-rose-300 bg-rose-500/10 border border-rose-500/20'}">${isConfirming ? '¿Confirmar?' : 'Eliminar'}</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+      renderProfileReviews();
+      renderRatingDistribution();
+      renderFavorites();
+    }
+
+    function startEdit(id) {
+      const target = reviews.find(r => r.id === id);
+      if (!target) return;
+      editingId = target.id;
+      inputTitle.value = target.title;
+      inputType.value = target.type;
+      inputGenre.value = target.genre;
+      inputCover.value = target.cover || '';
+      catalogSearchInput.value = target.title;
+      updateCoverPreview(inputCover.value);
+      selectedRating = Number(target.score) || 5;
+      paintStars(0);
+      inputStatus.value = target.status || 'Visto / Leído';
+      inputSpoiler.checked = Boolean(target.spoiler);
+      inputComment.value = target.comment;
+      formTitle.textContent = 'Editar reseña';
+      btnSubmit.textContent = 'Guardar cambios';
+      editBannerText.textContent = `Editando «${target.title}»`;
+      editBanner.classList.remove('hidden');
+      editBanner.classList.add('flex');
+      switchView('home');
+      formSection.scrollIntoView({ behavior: 'smooth' });
+    }
+    function cancelEdit() {
+      editingId = null;
+      reviewForm.reset();
+      inputTitle.value = '';
+      inputCover.value = '';
+      updateCoverPreview('');
+      selectedRating = 5;
+      paintStars(0);
+      formTitle.textContent = 'Publicar nueva reseña';
+      btnSubmit.textContent = 'Publicar reseña';
+      editBanner.classList.add('hidden');
+      editBanner.classList.remove('flex');
+    }
+
+    reviewForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const title = inputTitle.value.trim() || catalogSearchInput.value.trim();
+      const comment = inputComment.value.trim();
+      if (!title || !comment) { showToast('Escribe el título y tu reseña.'); return; }
+      const payload = {
+        title,
+        type: inputTitle.value.trim() ? inputType.value : (catalogType.value === 'Manga' ? 'Manga' : 'Anime'),
+        genre: inputTitle.value.trim() ? (inputGenre.value || 'Otro') : (selectedCatalogGenres[0] || 'Otro'),
+        cover: inputCover.value.trim(),
+        score: selectedRating,
+        status: inputStatus.value || 'Visto / Leído',
+        spoiler: Boolean(inputSpoiler.checked),
+        comment
+      };
+      if (editingId) {
+        reviews = reviews.map(r => r.id === editingId ? { ...r, ...payload } : r);
+        showToast(`Reseña de «${title}» actualizada.`);
+      } else {
+        reviews.unshift({ id: `rev-${Date.now()}`, ...payload, likes: 0, favorite: false, date: new Date().toISOString() });
+        showToast(`Reseña de «${title}» publicada.`);
+      }
+      saveReviews();
+      cancelEdit();
+      renderReviews();
+    });
+
+    reviewsList.addEventListener('click', e => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const { action, id } = el.dataset;
+      if (action === 'detail') return openDetailModal(id);
+      if (action === 'like') { reviews = reviews.map(r => r.id === id ? { ...r, likes: (Number(r.likes) || 0) + 1 } : r); saveReviews(); return renderReviews(); }
+      if (action === 'favorite') {
+        const target = reviews.find(r => r.id === id);
+        if (!target) return;
+        const favCount = reviews.filter(r => r.favorite).length;
+        if (!target.favorite && favCount >= MAX_FAVORITES) return showToast(`Máximo ${MAX_FAVORITES} favoritos.`);
+        reviews = reviews.map(r => r.id === id ? { ...r, favorite: !r.favorite } : r);
+        saveReviews();
+        return renderReviews();
+      }
+      if (action === 'edit') return startEdit(id);
+      if (action === 'toggle-spoiler') { revealedSpoilers.has(id) ? revealedSpoilers.delete(id) : revealedSpoilers.add(id); return renderReviews(); }
+      if (action === 'delete') {
+        if (pendingDeleteId === id) {
+          reviews = reviews.filter(r => r.id !== id);
+          pendingDeleteId = null;
+          clearTimeout(deleteTimer);
+          saveReviews();
+          renderReviews();
+          showToast('Reseña eliminada.');
+        } else {
+          pendingDeleteId = id;
+          renderReviews();
+          clearTimeout(deleteTimer);
+          deleteTimer = setTimeout(() => { pendingDeleteId = null; renderReviews(); }, 3500);
+        }
+      }
+    });
+
+    filterTabs.forEach(tab => tab.addEventListener('click', () => { activeFilterType = tab.dataset.filter; renderReviews(); }));
+    filterSearch.addEventListener('input', renderReviews);
+    filterGenre.addEventListener('change', renderReviews);
+    filterSort.addEventListener('change', renderReviews);
+    btnClearFilters.addEventListener('click', () => { activeFilterType = 'all'; filterSearch.value = ''; filterGenre.value = 'all'; filterSort.value = 'newest'; renderReviews(); });
+    btnRestoreDefaults.addEventListener('click', () => { reviews = DEFAULT_REVIEWS.map(x => ({ ...x })); saveReviews(); cancelEdit(); renderReviews(); showToast('Ejemplos restaurados.'); });
+
+    // Profile extras
+    function renderRatingDistribution() {
+      const total = reviews.length || 1;
+      ratingDistribution.innerHTML = [5, 4, 3, 2, 1].map(star => {
+        const count = reviews.filter(r => Number(r.score) === star).length;
+        const pct = reviews.length ? Math.round((count / total) * 100) : 0;
+        return `<div class="flex items-center gap-2.5 text-xs"><span class="w-8 font-bold text-amber-400">${star} ★</span><div class="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-amber-400" style="width:${pct}%"></div></div><span class="w-10 text-right text-slate-400">${count}</span></div>`;
+      }).join('');
+    }
+    function renderFavorites() {
+      const favs = reviews.filter(r => r.favorite).slice(0, MAX_FAVORITES);
+      favoritesCount.textContent = `${favs.length}/${MAX_FAVORITES}`;
+      if (!favs.length) {
+        profileFavoritesList.innerHTML = `<div class="col-span-3 text-center py-4 rounded-xl border border-dashed border-slate-800 text-[11px] text-slate-400">Pulsa 🤍 en hasta 3 reseñas.</div>`;
+        return;
+      }
+      profileFavoritesList.innerHTML = favs.map(r => `<button type="button" data-fav-detail="${escapeHTML(r.id)}" class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800 text-left"><div class="h-20 w-full bg-slate-800">${r.cover ? `<img src="${escapeHTML(r.cover)}" alt="${escapeHTML(r.title)}" data-title="${escapeHTML(r.title)}" class="w-full h-full object-cover" onerror="handleImgError(this)" />` : buildPlaceholderHTML(r.title)}</div><div class="p-1.5 text-[10px] font-bold text-white truncate">${escapeHTML(r.title)}</div></button>`).join('');
+      profileFavoritesList.querySelectorAll('[data-fav-detail]').forEach(btn => btn.addEventListener('click', () => openDetailModal(btn.dataset.favDetail)));
+    }
+
+    btnExportJson.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ version: 'otakuscore_backup_v1', profile: userProfile, reviews }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'otakuscore-respaldo.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado.');
+    });
+    btnImportJson.addEventListener('click', () => inputImportJson.click());
+    inputImportJson.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || '{}'));
+          if (Array.isArray(parsed.reviews)) {
+            reviews = parsed.reviews;
+            saveReviews();
+          }
+          if (parsed.profile?.name) {
+            userProfile = { name: parsed.profile.name, avatar: parsed.profile.avatar || '', bio: parsed.profile.bio || '' };
+            saveProfile();
+            renderProfile();
+          }
+          renderReviews();
+          showToast('Respaldo JSON importado.');
+        } catch {
+          showToast('Archivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+      inputImportJson.value = '';
+    });
+
+    // Views & Profile
+    function switchView(viewName) {
+      const isProfile = viewName === 'profile';
+      viewHome.classList.toggle('hidden', isProfile);
+      viewProfile.classList.toggle('hidden', !isProfile);
+      navTabs.forEach(tab => {
+        const active = tab.dataset.view === viewName;
+        tab.className = active ? 'nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 transition' : 'nav-tab flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900 border border-slate-800 transition';
+      });
+    }
+    navTabs.forEach(tab => tab.addEventListener('click', () => { if (tab.dataset.view) switchView(tab.dataset.view); }));
+
+    function renderProfile() {
+      const name = userProfile.name || DEFAULT_PROFILE.name;
+      const initials = getInitials(name);
+      profileHeading.textContent = name;
+      profileDisplayBio.textContent = userProfile.bio || DEFAULT_PROFILE.bio;
+      profileInputName.value = name;
+      profileInputBio.value = userProfile.bio || '';
+      navProfileName.textContent = name;
+      profileAvatarInitials.textContent = initials;
+      navAvatarInitials.textContent = initials;
+      const hasAvatar = Boolean(userProfile.avatar);
+      profileAvatarImg.src = hasAvatar ? userProfile.avatar : '';
+      profileAvatarImg.classList.toggle('hidden', !hasAvatar);
+      profileAvatarInitials.classList.toggle('hidden', hasAvatar);
+      navAvatarImg.src = hasAvatar ? userProfile.avatar : '';
+      navAvatarImg.classList.toggle('hidden', !hasAvatar);
+      navAvatarInitials.classList.toggle('hidden', hasAvatar);
+      btnRemoveAvatar.classList.toggle('hidden', !hasAvatar);
+    }
+
+    function renderProfileReviews() {
+      profileStatusTabs.forEach(tab => {
+        const active = tab.dataset.statusFilter === activeProfileStatus;
+        tab.className = active ? 'profile-status-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition' : 'profile-status-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-800 text-slate-300 transition';
+      });
+      const list = activeProfileStatus === 'all' ? reviews : reviews.filter(r => (r.status || 'Visto / Leído') === activeProfileStatus);
+      if (!list.length) {
+        profileReviewsList.innerHTML = `<div class="col-span-full bg-slate-900/50 border border-dashed border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">No hay reseñas en este estado.</div>`;
+        return;
+      }
+      profileReviewsList.innerHTML = list.map(r => `
+        <article class="flex gap-3 bg-slate-900/80 border border-slate-800 rounded-2xl p-3">
+          <div class="w-16 h-24 rounded-xl overflow-hidden bg-slate-800 shrink-0 cursor-pointer" data-profile-detail="${escapeHTML(r.id)}">${r.cover ? `<img src="${escapeHTML(r.cover)}" alt="${escapeHTML(r.title)}" data-title="${escapeHTML(r.title)}" class="w-full h-full object-cover" onerror="handleImgError(this)" />` : buildPlaceholderHTML(r.title)}</div>
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2"><h4 class="text-sm font-bold text-white truncate">${escapeHTML(r.title)}</h4><span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-cyan-300 shrink-0">${escapeHTML(r.status || 'Visto / Leído')}</span></div>
+              <div class="flex items-center gap-1.5 mt-1">${buildStarsHTML(r.score, 'text-xs')}<span class="text-[11px] font-bold text-amber-400">${escapeHTML(r.score)}/5</span></div>
+              <p class="text-xs text-slate-300 line-clamp-2 mt-1">${escapeHTML(r.comment)}</p>
+            </div>
+            <div class="flex justify-end"><button type="button" data-profile-edit="${escapeHTML(r.id)}" class="text-[11px] font-semibold text-cyan-300">Editar reseña</button></div>
+          </div>
+        </article>
+      `).join('');
+      profileReviewsList.querySelectorAll('[data-profile-edit]').forEach(btn => btn.addEventListener('click', () => startEdit(btn.dataset.profileEdit)));
+      profileReviewsList.querySelectorAll('[data-profile-detail]').forEach(el => el.addEventListener('click', () => openDetailModal(el.dataset.profileDetail)));
+    }
+    profileStatusTabs.forEach(tab => tab.addEventListener('click', () => { activeProfileStatus = tab.dataset.statusFilter || 'all'; renderProfileReviews(); }));
+
+    btnEditAvatar.addEventListener('click', () => profileAvatarFile.click());
+    profileAvatarFile.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 256;
+          canvas.height = 256;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, 256, 256);
+          userProfile.avatar = canvas.toDataURL('image/jpeg', 0.82);
+          saveProfile();
+          renderProfile();
+          showToast('Foto actualizada.');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      profileAvatarFile.value = '';
+    });
+    btnRemoveAvatar.addEventListener('click', () => { userProfile.avatar = ''; saveProfile(); renderProfile(); showToast('Foto eliminada.'); });
+    profileForm.addEventListener('submit', e => { e.preventDefault(); userProfile.name = profileInputName.value.trim() || DEFAULT_PROFILE.name; userProfile.bio = profileInputBio.value.trim(); saveProfile(); renderProfile(); showToast('Perfil guardado.'); });
+    btnGoNewReview.addEventListener('click', () => { switchView('home'); formSection.scrollIntoView({ behavior: 'smooth' }); catalogSearchInput.focus(); });
+
+    // Init
+    reviews = loadReviews();
+    userProfile = loadProfile();
+    applyTheme(loadTheme());
+    paintStars(0);
+    updateCoverPreview('');
+    renderTrending();
+    renderCatalogGenreUI();
+    searchLocalCatalog();
+    renderProfile();
+    renderReviews();
+    switchView('home');
+  </script>
+
+  <!-- Firebase Authentication Real -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCzSDfHLlygaAYMdulC_yZFv449ie6Lciw",
+      authDomain: "otakuscore-84f54.firebaseapp.com",
+      projectId: "otakuscore-84f54",
+      storageBucket: "otakuscore-84f54.firebasestorage.app",
+      messagingSenderId: "36480295941",
+      appId: "1:36480295941:web:645b8faddbc2d3b699686c",
+      measurementId: "G-03S0DVDVNJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    function normalizeUsername(name) {
+      return String(name || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '');
+    }
+
+    async function reserveUniqueUsername(uid, rawName) {
+      const key = normalizeUsername(rawName);
+      if (key.length < 3) {
+        throw new Error('El nombre de usuario debe tener al menos 3 caracteres.');
+      }
+      const ref = doc(db, 'usernames', key);
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        if (snap.exists() && snap.data().uid !== uid) {
+          throw new Error('Ese nombre de usuario ya está en uso. Elige otro.');
+        }
+        if (!snap.exists()) {
+          tx.set(ref, {
+            uid,
+            displayName: rawName.trim(),
+            createdAt: serverTimestamp()
+          });
+        }
+      });
+    }
+
+    // Escucha automáticamente cambios de sesión
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const displayName = user.displayName || user.email?.split('@')[0] || 'Usuario Otaku';
+        userProfile.name = displayName;
+        if (user.photoURL && !userProfile.avatar) {
+          userProfile.avatar = user.photoURL;
+        }
+        saveProfile();
+        renderProfile();
+        unlockAuthGate(`Bienvenido, ${displayName}`);
+      } else {
+        lockAuthGate();
+      }
+    });
+
+    // 1. Iniciar sesión con correo y contraseña
+    authMockForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = authEmail.value.trim();
+      const password = authPassword.value;
+      if (!email || !password) return;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        showToast('Error al iniciar sesión: ' + (err.message || 'Verifica tus datos.'));
+      }
+    });
+
+    // 2. Crear cuenta (con validación de nombre de usuario único en Firestore)
+    authRegisterForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = authRegisterName.value.trim();
+      const email = authRegisterEmail.value.trim();
+      const password = authRegisterPassword.value;
+      if (!name || !email || !password) return;
+      try {
+        const key = normalizeUsername(name);
+        if (key.length < 3) {
+          showToast('El nombre de usuario debe tener al menos 3 caracteres.');
+          return;
+        }
+        const existingSnap = await getDoc(doc(db, 'usernames', key));
+        if (existingSnap.exists()) {
+          showToast('Ese nombre de usuario ya está en uso. Elige otro.');
+          return;
+        }
+
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await reserveUniqueUsername(cred.user.uid, name);
+        await updateProfile(cred.user, { displayName: name });
+        userProfile.name = name;
+        saveProfile();
+        renderProfile();
+        authRegisterForm.reset();
+        showToast(`Cuenta creada: ${name}`);
+      } catch (err) {
+        showToast('Error al crear cuenta: ' + (err.message || 'Intenta de nuevo.'));
+      }
+    });
+
+    // Validar también al cambiar el nombre en Mi Cuenta (si hay sesión activa)
+    profileForm.addEventListener('submit', async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      const newName = profileInputName.value.trim();
+      if (!newName || normalizeUsername(newName) === normalizeUsername(user.displayName)) return;
+      try {
+        await reserveUniqueUsername(user.uid, newName);
+        await updateProfile(user, { displayName: newName });
+      } catch (err) {
+        showToast(err.message || 'Ese nombre de usuario ya está en uso.');
+      }
+    });
+
+    // 3. ¿Olvidaste tu contraseña?
+    authForgotForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = authForgotEmail.value.trim();
+      if (!email) return;
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast(`Te enviamos un enlace a ${email}.`);
+        authForgotForm.reset();
+        showLoginView();
+      } catch (err) {
+        showToast('Error al enviar enlace: ' + (err.message || 'Verifica el correo.'));
+      }
+    });
+
+    // 4. Continuar con Google
+    btnAuthGoogle.addEventListener('click', async () => {
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        showToast('Error con Google: ' + (err.message || 'No se pudo iniciar sesión.'));
+      }
+    });
+
+    // 5. Cerrar sesión
+    btnLogoutMock.addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+        showToast('Sesión cerrada.');
+      } catch {
+        lockAuthGate();
+      }
+    });
+  </script>
+</body>
+</html>
